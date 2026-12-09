@@ -81,6 +81,11 @@ void FighterStateTable::DiscoverAndLoad()
       if (LoadCharacter(name, statesPath))
         _characterOrder.push_back(name);
     }
+    else
+    {
+      std::cerr << "FighterStateTable: '" << name << "' has no states.json; it will borrow another "
+                   "character's state table (special moves etc. will not work).\n";
+    }
   }
 
   if (_characterOrder.empty())

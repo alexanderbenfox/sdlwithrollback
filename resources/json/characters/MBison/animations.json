@@ -1153,8 +1153,8 @@
 		{
 			"BL" : 
 			{
-				"x" : 19.44444465637207,
-				"y" : 99.375
+				"x" : 11.666666984558105,
+				"y" : 98.75
 			},
 			"BR" : 
 			{
@@ -1178,10 +1178,10 @@
 			}
 		},
 		"reverse" : false,
-		"sheet_name" : "SpecialMoves",
-		"startFrame" : 41,
+		"sheet_name" : "MBisonVar",
+		"startFrame" : 37,
 		"sub_sheet_name" : "",
-		"totalFrames" : 17
+		"totalFrames" : 7
 	},
 	"SpecialMove3" : 
 	{

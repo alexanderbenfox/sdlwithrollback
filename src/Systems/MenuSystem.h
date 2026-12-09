@@ -4,6 +4,7 @@
 #include "Components/Input.h"
 #include "Components/UIComponents.h"
 #include "Components/RenderComponent.h"
+#include "Managers/GGPOManager.h"
 
 struct MenuState : public IComponent
 {
@@ -39,6 +40,20 @@ public:
         // get button from keydown event
         InputState pressed = lastInput.LatestPressed();
 
+#ifdef _WIN32
+        // Online, either player may drive the menu. Both clients see the same synced
+        // inputs for both players, so combining them keeps the menu state identical.
+        // (Offline, P2 is an AI so only the menu owner's input is used.)
+        if (GGPOManager::Get().InMatch())
+        {
+          ComponentArray<GameInputComponent>::Get().ForEach([&](GameInputComponent& other)
+            {
+              if (&other != &input)
+                pressed = pressed | other.GetInput().LatestPressed();
+            });
+        }
+#endif
+
         if (HasState(pressed, InputState::UP))
         {
           menu.currentFocus.y--;
@@ -56,9 +71,13 @@ public:
           menu.currentFocus.x++;
         }
 
-        Uint32 type = input.GetRawInput().type;
-        if(type == SDL_JOYBUTTONDOWN || type == SDL_CONTROLLERBUTTONDOWN || type == SDL_KEYDOWN)
-          menu.selected = HasState(pressed, InputState::BTN1);
+        // Only use the synced InputState here (LatestPressed is edge triggered).
+        // Gating on the local raw SDL event breaks under GGPO: input delay means
+        // the synced press lands frames after the raw key-down, the remote
+        // player's presses have no local raw event at all, and the raw event
+        // isn't part of the rollback state. Raw input is still captured in the
+        // waitingOnInput branch below for key rebinding.
+        menu.selected = HasState(pressed, InputState::BTN1);
         menu.cancel = !menu.selected && HasState(pressed, InputState::BTN2);
       }
       else

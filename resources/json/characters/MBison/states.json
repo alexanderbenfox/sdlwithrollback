@@ -1,0 +1,2162 @@
+{
+  "stateTemplates": {
+    "airAttack": {
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "NoMovement",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "loopAnimation": false,
+      "stanceState": "Jumping",
+      "transitions": [
+        "$hitCancel_donkeyKick",
+        "$hitCancel_fireball",
+        "$hitCancel_tatsu",
+        "$hitCancel_dp",
+        {
+          "priority": 50,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        },
+        "$onAnimToIdle"
+      ]
+    },
+    "crouchAttack": {
+      "completionTarget": "Crouched",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "loopAnimation": false,
+      "stanceState": "Crouching",
+      "transitions": [
+        "$hitCancel_donkeyKick",
+        "$hitCancel_fireball",
+        "$hitCancel_tatsu",
+        "$hitCancel_dp",
+        "$onAnimToCrouched",
+        "$onAnimToIdle"
+      ]
+    },
+    "groundAttack": {
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "loopAnimation": false,
+      "stanceState": "Standing",
+      "transitions": [
+        "$hitCancel_donkeyKick",
+        "$hitCancel_fireball",
+        "$hitCancel_tatsu",
+        "$hitCancel_dp",
+        "$onAnimToCrouch",
+        "$onAnimToIdle"
+      ]
+    },
+    "special": {
+      "actionState": "Heavy",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "loopAnimation": false,
+      "stanceState": "Standing",
+      "transitions": [
+        "$onAnimToCrouch",
+        "$onAnimToIdle"
+      ]
+    },
+    "throw": {
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isGrappleState": true,
+      "isHittable": true,
+      "loopAnimation": false,
+      "stanceState": "Standing",
+      "transitions": [
+        "$onAnimToIdle"
+      ]
+    }
+  },
+  "states": {
+    "BackDash": {
+      "animationName": "BackDash",
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "timerFrames": 23,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "BackThrow": {
+      "animationName": "BackThrow",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isGrappleState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "BlockstunCrouching": {
+      "actionState": "Blockstun",
+      "animationName": "BlockLow",
+      "appliesDamage": true,
+      "canBlock": true,
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isBlocking": true,
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "timerFrames": 0,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "Crouched"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "BlockstunStanding": {
+      "actionState": "Blockstun",
+      "animationName": "BlockMid",
+      "appliesDamage": true,
+      "canBlock": true,
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isBlocking": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "timerFrames": 0,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "CrouchTransition": {
+      "animationName": "Crouching",
+      "canBlock": true,
+      "completionTarget": "Crouched",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "transitions": [
+        {
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsGrounded"
+          ],
+          "target": "CrouchingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "CrouchingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "CrouchingHeavy"
+        },
+        {
+          "forbidden": [
+            "InputDown"
+          ],
+          "priority": 20,
+          "required": [
+            "IsGrounded",
+            "NewInputs"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "Crouched": {
+      "animationName": "Crouch",
+      "canBlock": true,
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "loopAnimation": true,
+      "stanceState": "Crouching",
+      "transitions": [
+        {
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsGrounded"
+          ],
+          "target": "CrouchingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "CrouchingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "CrouchingHeavy"
+        },
+        {
+          "forbidden": [
+            "InputDown"
+          ],
+          "priority": 20,
+          "required": [
+            "IsGrounded",
+            "NewInputs"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "CrouchingHeavy": {
+      "actionState": "Heavy",
+      "animationName": "CrouchingHeavy",
+      "completionTarget": "Crouched",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "Crouched"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "CrouchingHitstun": {
+      "actionState": "Hitstun",
+      "animationName": "CrouchingHitstun",
+      "appliesDamage": true,
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "entryMovement": "UseHitKnockbackFull",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "timerFrames": 0,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "Crouched"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "CrouchingLight": {
+      "actionState": "Light",
+      "animationName": "CrouchingLight",
+      "completionTarget": "Crouched",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "Crouched"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "CrouchingMedium": {
+      "actionState": "Medium",
+      "animationName": "CrouchingMedium",
+      "completionTarget": "Crouched",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Crouching",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "Crouched"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "Falling": {
+      "animationName": "Falling",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "loopAnimation": true,
+      "stanceState": "Jumping",
+      "transitions": [
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsAirborne"
+          ],
+          "target": "JumpingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsAirborne"
+          ],
+          "target": "JumpingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsAirborne"
+          ],
+          "target": "JumpingHeavy"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "ForwardDash": {
+      "animationName": "ForwardDash",
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "timerFrames": 23,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "ForwardThrow": {
+      "animationName": "ForwardThrow",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isGrappleState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "Grappled": {
+      "animationName": "HeavyHitstun",
+      "completionTarget": "KnockdownAirborne",
+      "completionType": "Timer",
+      "forceAnimRestart": true,
+      "isGrappleState": true,
+      "stanceState": "Knockdown",
+      "timerFrames": 0
+    },
+    "Grappling": {
+      "animationName": "ThrowMiss",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "Hitstun": {
+      "actionState": "Hitstun",
+      "animationName": "LightHitstun",
+      "appliesDamage": true,
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "entryMovement": "UseHitKnockbackFull",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "timerFrames": 0,
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "TimerComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "TimerComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "Idle": {
+      "animationName": "Idle",
+      "canBlock": true,
+      "entryMovement": "StopHorizontal",
+      "isHittable": true,
+      "loopAnimation": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 90,
+          "required": [
+            "IsAirborne"
+          ],
+          "target": "Falling"
+        },
+        {
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 66,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackThrow"
+        },
+        {
+          "forbidden": [
+            "InputBackward"
+          ],
+          "priority": 65,
+          "required": [
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardThrow"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsGrounded"
+          ],
+          "target": "StandingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "StandingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "StandingHeavy"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputForward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialFDash",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialBDash",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "InputUp",
+            "IsGrounded"
+          ],
+          "target": "Jumping"
+        },
+        {
+          "priority": 40,
+          "required": [
+            "InputDown",
+            "IsGrounded"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 30,
+          "required": [
+            "InputForward",
+            "IsGrounded"
+          ],
+          "target": "WalkForward"
+        },
+        {
+          "priority": 30,
+          "required": [
+            "InputBackward",
+            "IsGrounded"
+          ],
+          "target": "WalkBackward"
+        }
+      ]
+    },
+    "Jumping": {
+      "animationName": "Jumping",
+      "entryMovement": "Custom",
+      "isHittable": true,
+      "stanceState": "Jumping",
+      "transitions": [
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsAirborne"
+          ],
+          "target": "JumpingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsAirborne"
+          ],
+          "target": "JumpingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsAirborne"
+          ],
+          "target": "JumpingHeavy"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "JumpingHeavy": {
+      "actionState": "Heavy",
+      "animationName": "JumpingHeavy",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Jumping",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "JumpingLight": {
+      "actionState": "Light",
+      "animationName": "JumpingLight",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Jumping",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "JumpingMedium": {
+      "actionState": "Medium",
+      "animationName": "JumpingMedium",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Jumping",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "Idle"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "KnockdownAirborne": {
+      "actionState": "Hitstun",
+      "animationName": "Knockdown_Air",
+      "appliesDamage": true,
+      "entryMovement": "UseHitKnockbackFull",
+      "forceAnimRestart": true,
+      "inKnockdown": true,
+      "isHittable": true,
+      "setsJuggleGravity": true,
+      "stanceState": "Knockdown",
+      "transitions": [
+        {
+          "priority": 10,
+          "required": [
+            "IsGrounded"
+          ],
+          "target": "KnockdownHitGround"
+        }
+      ]
+    },
+    "KnockdownHitGround": {
+      "actionState": "Hitstun",
+      "animationName": "Knockdown_HitGround",
+      "completionTarget": "KnockdownOnGround",
+      "completionType": "Timer",
+      "timerFrames": 20,
+      "entryMovement": "StopHorizontal",
+      "inKnockdown": true,
+      "isHittable": true,
+      "stanceState": "Knockdown"
+    },
+    "KnockdownOnGround": {
+      "animationName": "Knockdown_OnGround",
+      "completionTarget": "Idle",
+      "completionType": "Timer",
+      "timerFrames": 30,
+      "entryMovement": "StopHorizontal",
+      "resetsJuggleGravity": true,
+      "stanceState": "Knockdown"
+    },
+    "SpecialMove1": {
+      "actionState": "Heavy",
+      "animationName": "SpecialMove1",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "SpecialMove2": {
+      "actionState": "Heavy",
+      "animationName": "SpecialMove2",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "SpecialMove3": {
+      "actionState": "Heavy",
+      "animationName": "SpecialMove3",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "SpecialMove4": {
+      "actionState": "Heavy",
+      "animationName": "SpecialMove4",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "StandingHeavy": {
+      "actionState": "Heavy",
+      "animationName": "StandingHeavy",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "StandingLight": {
+      "actionState": "Light",
+      "animationName": "StandingLight",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 10,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "StandingMedium"
+        }
+      ]
+    },
+    "StandingMedium": {
+      "actionState": "Medium",
+      "animationName": "StandingMedium",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "entryMovement": "StopHorizontal",
+      "forceAnimRestart": true,
+      "isAttackState": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "cancelType": "Cancel",
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "IsGrounded",
+            "AnimComplete"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 10,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "StandingHeavy"
+        },
+        {
+          "cancelType": "Cancel",
+          "priority": 11,
+          "required": [
+            "InputDown",
+            "InputBtn3",
+            "IsGrounded",
+            "Hitting"
+          ],
+          "target": "CrouchingHeavy"
+        }
+      ]
+    },
+    "ThrowMiss": {
+      "animationName": "ThrowMiss",
+      "completionTarget": "Idle",
+      "completionType": "Animation",
+      "forceAnimRestart": true,
+      "isHittable": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 10,
+          "required": [
+            "AnimComplete"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "WalkBackward": {
+      "animationName": "WalkB",
+      "canBlock": true,
+      "entryMovement": "Custom",
+      "horizontalOnly": true,
+      "isHittable": true,
+      "loopAnimation": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 90,
+          "required": [
+            "IsAirborne"
+          ],
+          "target": "Falling"
+        },
+        {
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 66,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackThrow"
+        },
+        {
+          "forbidden": [
+            "InputBackward"
+          ],
+          "priority": 65,
+          "required": [
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardThrow"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsGrounded"
+          ],
+          "target": "StandingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "StandingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "StandingHeavy"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputForward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialFDash",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialBDash",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "InputUp",
+            "IsGrounded"
+          ],
+          "target": "Jumping"
+        },
+        {
+          "priority": 40,
+          "required": [
+            "InputDown",
+            "IsGrounded"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 30,
+          "required": [
+            "InputForward",
+            "IsGrounded"
+          ],
+          "target": "WalkForward"
+        },
+        {
+          "forbidden": [
+            "InputDown",
+            "InputForward",
+            "InputBackward"
+          ],
+          "priority": 20,
+          "required": [
+            "IsGrounded",
+            "NewInputs"
+          ],
+          "target": "Idle"
+        }
+      ]
+    },
+    "WalkForward": {
+      "animationName": "WalkF",
+      "canBlock": true,
+      "entryMovement": "Custom",
+      "horizontalOnly": true,
+      "isHittable": true,
+      "loopAnimation": true,
+      "stanceState": "Standing",
+      "transitions": [
+        {
+          "priority": 90,
+          "required": [
+            "IsAirborne"
+          ],
+          "target": "Falling"
+        },
+        {
+          "priority": 72,
+          "required": [
+            "InputBtn3",
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove3"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove1"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialQCB",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove4"
+        },
+        {
+          "priority": 71,
+          "required": [
+            "SpecialDPF",
+            "AnyAttackBtn"
+          ],
+          "target": "SpecialMove2"
+        },
+        {
+          "priority": 66,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackThrow"
+        },
+        {
+          "forbidden": [
+            "InputBackward"
+          ],
+          "priority": 65,
+          "required": [
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardThrow"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn1",
+            "IsGrounded"
+          ],
+          "target": "StandingLight"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn2",
+            "IsGrounded"
+          ],
+          "target": "StandingMedium"
+        },
+        {
+          "priority": 60,
+          "required": [
+            "InputBtn3",
+            "IsGrounded"
+          ],
+          "target": "StandingHeavy"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputForward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialFDash",
+            "IsGrounded"
+          ],
+          "target": "ForwardDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "InputBackward",
+            "InputBtn4",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 55,
+          "required": [
+            "SpecialBDash",
+            "IsGrounded"
+          ],
+          "target": "BackDash"
+        },
+        {
+          "priority": 50,
+          "required": [
+            "InputUp",
+            "IsGrounded"
+          ],
+          "target": "Jumping"
+        },
+        {
+          "priority": 40,
+          "required": [
+            "InputDown",
+            "IsGrounded"
+          ],
+          "target": "CrouchTransition"
+        },
+        {
+          "priority": 30,
+          "required": [
+            "InputBackward",
+            "IsGrounded"
+          ],
+          "target": "WalkBackward"
+        },
+        {
+          "forbidden": [
+            "InputDown",
+            "InputForward",
+            "InputBackward"
+          ],
+          "priority": 20,
+          "required": [
+            "IsGrounded",
+            "NewInputs"
+          ],
+          "target": "Idle"
+        }
+      ]
+    }
+  },
+  "transitionTemplates": {
+    "cHeavy": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn3"
+      ],
+      "target": "CrouchingHeavy"
+    },
+    "cLight": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn1"
+      ],
+      "target": "CrouchingLight"
+    },
+    "cMedium": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn2"
+      ],
+      "target": "CrouchingMedium"
+    },
+    "crouch": {
+      "priority": 40,
+      "required": [
+        "IsGrounded",
+        "InputDown"
+      ],
+      "target": "CrouchTransition"
+    },
+    "dashBkBtn": {
+      "priority": 55,
+      "required": [
+        "IsGrounded",
+        "InputBackward",
+        "InputBtn4"
+      ],
+      "target": "BackDash"
+    },
+    "dashBkSp": {
+      "priority": 55,
+      "required": [
+        "IsGrounded",
+        "SpecialBDash"
+      ],
+      "target": "BackDash"
+    },
+    "dashFwdBtn": {
+      "priority": 55,
+      "required": [
+        "IsGrounded",
+        "InputForward",
+        "InputBtn4"
+      ],
+      "target": "ForwardDash"
+    },
+    "dashFwdSp": {
+      "priority": 55,
+      "required": [
+        "IsGrounded",
+        "SpecialFDash"
+      ],
+      "target": "ForwardDash"
+    },
+    "donkeyKick": {
+      "priority": 72,
+      "required": [
+        "SpecialQCF",
+        "InputBtn3",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove3"
+    },
+    "dp": {
+      "priority": 71,
+      "required": [
+        "SpecialDPF",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove2"
+    },
+    "fall": {
+      "priority": 90,
+      "required": [
+        "IsAirborne"
+      ],
+      "target": "Falling"
+    },
+    "fireball": {
+      "priority": 71,
+      "required": [
+        "SpecialQCF",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove1"
+    },
+    "hitCancel_donkeyKick": {
+      "cancelType": "Cancel",
+      "priority": 72,
+      "required": [
+        "SpecialQCF",
+        "InputBtn3",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove3"
+    },
+    "hitCancel_dp": {
+      "cancelType": "Cancel",
+      "priority": 71,
+      "required": [
+        "SpecialDPF",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove2"
+    },
+    "hitCancel_fireball": {
+      "cancelType": "Cancel",
+      "priority": 71,
+      "required": [
+        "SpecialQCF",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove1"
+    },
+    "hitCancel_tatsu": {
+      "cancelType": "Cancel",
+      "priority": 71,
+      "required": [
+        "SpecialQCB",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove4"
+    },
+    "jHeavy": {
+      "priority": 60,
+      "required": [
+        "IsAirborne",
+        "InputBtn3"
+      ],
+      "target": "JumpingHeavy"
+    },
+    "jLight": {
+      "priority": 60,
+      "required": [
+        "IsAirborne",
+        "InputBtn1"
+      ],
+      "target": "JumpingLight"
+    },
+    "jMedium": {
+      "priority": 60,
+      "required": [
+        "IsAirborne",
+        "InputBtn2"
+      ],
+      "target": "JumpingMedium"
+    },
+    "jump": {
+      "priority": 50,
+      "required": [
+        "IsGrounded",
+        "InputUp"
+      ],
+      "target": "Jumping"
+    },
+    "onAnimToCrouch": {
+      "priority": 11,
+      "required": [
+        "AnimComplete",
+        "IsGrounded",
+        "InputDown"
+      ],
+      "target": "CrouchTransition"
+    },
+    "onAnimToCrouched": {
+      "priority": 11,
+      "required": [
+        "AnimComplete",
+        "IsGrounded",
+        "InputDown"
+      ],
+      "target": "Crouched"
+    },
+    "onAnimToIdle": {
+      "priority": 10,
+      "required": [
+        "AnimComplete"
+      ],
+      "target": "Idle"
+    },
+    "onGrounded": {
+      "priority": 10,
+      "required": [
+        "IsGrounded"
+      ],
+      "target": "KnockdownHitGround"
+    },
+    "onTimerToCrouch": {
+      "priority": 11,
+      "required": [
+        "TimerComplete",
+        "IsGrounded",
+        "InputDown"
+      ],
+      "target": "CrouchTransition"
+    },
+    "onTimerToCrouched": {
+      "priority": 11,
+      "required": [
+        "TimerComplete",
+        "IsGrounded",
+        "InputDown"
+      ],
+      "target": "Crouched"
+    },
+    "onTimerToIdle": {
+      "priority": 10,
+      "required": [
+        "TimerComplete"
+      ],
+      "target": "Idle"
+    },
+    "returnToNeutral": {
+      "forbidden": [
+        "InputForward",
+        "InputBackward",
+        "InputDown"
+      ],
+      "priority": 20,
+      "required": [
+        "NewInputs",
+        "IsGrounded"
+      ],
+      "target": "Idle"
+    },
+    "sHeavy": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn3"
+      ],
+      "target": "StandingHeavy"
+    },
+    "sLight": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn1"
+      ],
+      "target": "StandingLight"
+    },
+    "sMedium": {
+      "priority": 60,
+      "required": [
+        "IsGrounded",
+        "InputBtn2"
+      ],
+      "target": "StandingMedium"
+    },
+    "tatsu": {
+      "priority": 71,
+      "required": [
+        "SpecialQCB",
+        "AnyAttackBtn"
+      ],
+      "target": "SpecialMove4"
+    },
+    "throwBack": {
+      "priority": 66,
+      "required": [
+        "IsGrounded",
+        "InputBtn4",
+        "InputBackward"
+      ],
+      "target": "BackThrow"
+    },
+    "throwFwd": {
+      "forbidden": [
+        "InputBackward"
+      ],
+      "priority": 65,
+      "required": [
+        "IsGrounded",
+        "InputBtn4"
+      ],
+      "target": "ForwardThrow"
+    },
+    "walkBk": {
+      "priority": 30,
+      "required": [
+        "IsGrounded",
+        "InputBackward"
+      ],
+      "target": "WalkBackward"
+    },
+    "walkFwd": {
+      "priority": 30,
+      "required": [
+        "IsGrounded",
+        "InputForward"
+      ],
+      "target": "WalkForward"
+    }
+  }
+}

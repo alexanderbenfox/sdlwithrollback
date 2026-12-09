@@ -2,6 +2,8 @@
 #include "AssetManagement/BlitOperation.h"
 #include "Core/Math/Vector2.h"
 
+#include <vector>
+
 class Camera;
 
 //! order in the rendering order

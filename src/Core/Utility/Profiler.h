@@ -7,6 +7,7 @@
 #include <thread>
 #include <mutex>
 #include <fstream>
+#include <iostream>
 #include <stdexcept>
 
 
@@ -92,7 +93,12 @@ public:
     }
     else
     {
-      throw std::runtime_error("Profiler could not open/create results file.\n");
+      // Profiling is diagnostics only; don't take the game down if the output
+      // folder doesn't exist relative to the working directory. With no
+      // session, WriteProfile/EndSession are no-ops.
+      std::cerr << "Profiler: could not open '" << relativePath
+                << "' (working directory differs from build/?). Profiling disabled for this session.\n";
+      _outputStream.clear();
     }
 
   }

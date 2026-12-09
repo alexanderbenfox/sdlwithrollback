@@ -233,7 +233,6 @@ void SetupDebugWindows(GameManager& gm, Timer& clock, AvgCounter& tracker)
 
         if (ImGui::Button("Connect On Position 1"))
         {
-          InputHandlerSystem::AssignHandler(gm.GetP2()->GetID(), *gm.GetP2()->GetComponent<GameInputComponent>(), InputType::NetworkCtrl);
           localPlayerIndex = 0;
           std::string_view remoteIP = ip;
           unsigned short pport = (unsigned short)port;
@@ -242,12 +241,17 @@ void SetupDebugWindows(GameManager& gm, Timer& clock, AvgCounter& tracker)
           players[0].player_num = 1;
           players[1].player_num = 2;
 
-          GGPOManager::Get().BeginSession(players);
+          // only hand P2 over to the network if the session actually started
+          if (GGPOManager::Get().BeginSession(players))
+          {
+            // local player = P1 (keyboard), remote player = P2 (network)
+            InputHandlerSystem::AssignHandler(gm.GetP1()->GetID(), *gm.GetP1()->GetComponent<GameInputComponent>(), InputType::Keyboard);
+            InputHandlerSystem::AssignHandler(gm.GetP2()->GetID(), *gm.GetP2()->GetComponent<GameInputComponent>(), InputType::NetworkCtrl);
+          }
         }
 
         if (ImGui::Button("Connect On Position 2"))
         {
-          InputHandlerSystem::AssignHandler(gm.GetP1()->GetID(), *gm.GetP1()->GetComponent<GameInputComponent>(), InputType::NetworkCtrl);
           localPlayerIndex = 1;
           std::string_view remoteIP = ip;
           unsigned short pport = (unsigned short)port;
@@ -256,7 +260,37 @@ void SetupDebugWindows(GameManager& gm, Timer& clock, AvgCounter& tracker)
           players[0].player_num = 1;
           players[1].player_num = 2;
 
-          GGPOManager::Get().BeginSession(players);
+          if (GGPOManager::Get().BeginSession(players))
+          {
+            // local player = P2 (keyboard, instead of its default AI), remote player = P1 (network)
+            InputHandlerSystem::AssignHandler(gm.GetP1()->GetID(), *gm.GetP1()->GetComponent<GameInputComponent>(), InputType::NetworkCtrl);
+            InputHandlerSystem::AssignHandler(gm.GetP2()->GetID(), *gm.GetP2()->GetComponent<GameInputComponent>(), InputType::Keyboard);
+          }
+        }
+
+        // show why the last attempt failed (e.g. local port already in use)
+        const std::string& status = GGPOManager::Get().GetStatusMessage();
+        if (!status.empty())
+          ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "%s", status.c_str());
+      }
+      else
+      {
+        // The game does not advance until both peers have synchronized, so show
+        // where the connection is rather than leaving the game looking frozen.
+        static const char* stateNames[] = { "Connecting", "Synchronizing", "Running", "Disconnected", "Disconnecting" };
+        for (int i = 0; i < 2; i++)
+        {
+          const auto& info = GGPOManager::Get().GetPlayerInfo(i);
+          ImGui::Text("P%d (%s): %s %d%%", i + 1, i == GGPOManager::Get().GetLocalPlayerIndex() ? "local" : "remote",
+            stateNames[static_cast<int>(info.state)], info.progress);
+        }
+
+        if (ImGui::Button("Disconnect"))
+        {
+          GGPOManager::Get().ExitSession();
+          // restore the offline defaults: P1 keyboard, P2 AI
+          InputHandlerSystem::AssignHandler(gm.GetP1()->GetID(), *gm.GetP1()->GetComponent<GameInputComponent>(), InputType::Keyboard);
+          InputHandlerSystem::AssignHandler(gm.GetP2()->GetID(), *gm.GetP2()->GetComponent<GameInputComponent>(), InputType::DefendAfter);
         }
       }
       ImGui::EndGroup();

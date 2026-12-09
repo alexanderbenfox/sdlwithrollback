@@ -2,6 +2,8 @@
 #include "Globals.h"
 #include "Core/Geometry2D/Rect.h"
 
+#include <vector>
+
 // Forward declarations — avoid pulling in full component headers
 template <typename T> class RenderComponent;
 class RenderProperties;

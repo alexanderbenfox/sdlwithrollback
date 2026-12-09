@@ -50,7 +50,11 @@ std::vector<TextDrawOp> LetterCase::CreateStringField(const char* text, int fiel
   // center aligns characters from x to y
   auto centerLine = [](std::vector<TextDrawOp>& stringCharacters, int lineBegin, int lineEnd, float space)
   {
-    for (int i = lineBegin; i <= lineEnd; i++)
+    // callers pass the index of the next glyph to be pushed, which may be one
+    // past the end (or the begin index may be -1), so clamp to valid elements
+    const int first = lineBegin < 0 ? 0 : lineBegin;
+    const int last = lineEnd >= static_cast<int>(stringCharacters.size()) ? static_cast<int>(stringCharacters.size()) - 1 : lineEnd;
+    for (int i = first; i <= last; i++)
     {
       // shift all characters towards the margin by half
       stringCharacters[i].x += (space / 2.0f);

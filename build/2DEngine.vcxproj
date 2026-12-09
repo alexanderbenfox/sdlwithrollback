@@ -13,6 +13,10 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="GGPOSyncTestDebug|x64">
+      <Configuration>GGPOSyncTestDebug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
       <Platform>x64</Platform>
@@ -38,7 +42,12 @@
     <ClCompile Include="..\src\AssetManagement\EditableAssets\SpriteSheet.cpp" />
     <ClCompile Include="..\src\AssetManagement\LetterCase.cpp" />
     <ClCompile Include="..\src\AssetManagement\Resource.cpp" />
-    <ClCompile Include="..\src\AssetManagement\Text.cpp" />
+    <ClCompile Include="..\src\DebugGUI\DebugSetup.cpp" />
+    <ClCompile Include="..\src\Managers\ResourceManager.cpp" />
+    <ClCompile Include="..\src\Systems\DebugSystem.cpp" />
+    <ClCompile Include="..\src\Systems\InputHandlerSystem.cpp" />
+    <ClCompile Include="..\src\Systems\SFXSystem.cpp" />
+    <ClCompile Include="..\src\Systems\SystemRegistry.cpp" />
     <ClCompile Include="..\src\Components\Actors\CutsceneActor.cpp" />
     <ClCompile Include="..\src\Components\Actors\GameActor.cpp" />
     <ClCompile Include="..\src\Components\AIPrograms\AIPrograms.cpp" />
@@ -114,7 +123,6 @@
     <ClInclude Include="..\src\AssetManagement\EditableAssets\SpriteSheet.h" />
     <ClInclude Include="..\src\AssetManagement\LetterCase.h" />
     <ClInclude Include="..\src\AssetManagement\Resource.h" />
-    <ClInclude Include="..\src\AssetManagement\Text.h" />
     <ClInclude Include="..\src\Components\ActionComponents.h" />
     <ClInclude Include="..\src\Components\Actors\CutsceneActor.h" />
     <ClInclude Include="..\src\Components\Actors\GameActor.h" />
@@ -224,34 +232,41 @@
     <ProjectGuid>{4BBCA4DE-8724-4D37-8185-2E822D6B4B6D}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>My2DEngine</RootNamespace>
-    <WindowsTargetPlatformVersion>10.0.18362.0</WindowsTargetPlatformVersion>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
     <ProjectName>FGDuelEngine</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='GGPOSyncTestDebug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
     <CharacterSet>MultiByte</CharacterSet>
     <UseOfMfc>Static</UseOfMfc>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v143</PlatformToolset>
     <WholeProgramOptimization>true</WholeProgramOptimization>
     <CharacterSet>MultiByte</CharacterSet>
     <UseOfMfc>Static</UseOfMfc>
@@ -270,6 +285,9 @@
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='GGPOSyncTestDebug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
   <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
@@ -279,6 +297,10 @@
     <IncludePath>C:\Users\Alex\source\repos\2DEngine\2DEngine\include;..\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>C:\Users\Alex\source\repos\2DEngine\2DEngine\include;..\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='GGPOSyncTestDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <IncludePath>C:\Users\Alex\source\repos\2DEngine\2DEngine\include;..\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
@@ -313,12 +335,12 @@
       <WarningLevel>Level3</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>GGPO_SYNC_TEST;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>external\jsoncpp_x64-windows\debug\include;external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
+      <AdditionalOptions>/bigobj /FS %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -329,6 +351,44 @@
       <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;jsoncpp.lib;SDL2d.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>GGPO.dll</DelayLoadDLLs>
     </Link>
+    <PostBuildEvent>
+      <Command>robocopy "$(ProjectDir)external\bin\debug" "$(OutDir)." *.dll /XF glew32.dll freeglut.dll glfw3.dll /XO /NJH /NJS /NP /NDL /NFL
+if %ERRORLEVEL% GEQ 8 exit /b 1
+if not exist "$(OutDir)resources" mklink /J "$(OutDir)resources" "$(ProjectDir)..\resources"
+exit /b 0</Command>
+      <Message>Copying debug runtime DLLs (SDL2, SDL2_image, SDL2_ttf, jsoncpp, GGPO, deps) and linking resources next to the exe</Message>
+    </PostBuildEvent>
+  </ItemDefinitionGroup>
+  <!-- Same as Debug|x64, plus GGPO_SYNC_TEST (local rollback self-test instead of a network session) -->
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='GGPOSyncTestDebug|x64'">
+    <ClCompile>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>GGPO_SYNC_TEST;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>external\jsoncpp_x64-windows\debug\include;external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalOptions>/bigobj /FS %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>external\ggpo\debug\lib;external\sdl2-ttf_x64-windows\debug\lib;external\sdl2-image_x64-windows\debug\lib;external\sdl2_x64-windows\debug\lib;external\jsoncpp_x64-windows\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <EntryPointSymbol>
+      </EntryPointSymbol>
+      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;jsoncpp.lib;SDL2d.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <DelayLoadDLLs>GGPO.dll</DelayLoadDLLs>
+    </Link>
+    <PostBuildEvent>
+      <Command>robocopy "$(ProjectDir)external\bin\debug" "$(OutDir)." *.dll /XF glew32.dll freeglut.dll glfw3.dll /XO /NJH /NJS /NP /NDL /NFL
+if %ERRORLEVEL% GEQ 8 exit /b 1
+if not exist "$(OutDir)resources" mklink /J "$(OutDir)resources" "$(ProjectDir)..\resources"
+exit /b 0</Command>
+      <Message>Copying debug runtime DLLs (SDL2, SDL2_image, SDL2_ttf, jsoncpp, GGPO, deps) and linking resources next to the exe</Message>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <ClCompile>
@@ -361,7 +421,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>

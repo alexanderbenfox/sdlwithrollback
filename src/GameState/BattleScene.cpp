@@ -11,6 +11,9 @@
 #include "Components/SFXComponent.h"
 
 #include "Components/Actors/GameActor.h"
+#include "Components/Hitbox.h"
+#include "Components/StateComponents/AttackStateComponent.h"
+#include "Components/StateComponents/HitStateComponent.h"
 
 // for wall push
 #include "Components/ActionComponents.h"
@@ -68,6 +71,14 @@ BattleScene::~BattleScene()
   // we are moving into the after match cutscene, so only remove game state related components
   _p1->RemoveComponents<GameActor, StateComponent, Hurtbox, UIContainer, WallPushComponent, TimerContainer, FighterFSMComponent>();
   _p2->RemoveComponents<GameActor, StateComponent, Hurtbox, UIContainer, WallPushComponent, TimerContainer, FighterFSMComponent>();
+
+  // Clear any in-progress attack leftovers. Hitboxes/throwboxes are only removed by
+  // animation end events, so one active when the round ends would otherwise carry
+  // into the next round until a different attack replaced it.
+  for (const auto& player : { _p1, _p2 })
+  {
+    player->RemoveComponents<Hitbox, Throwbox, ThrowFollower, AttackStateComponent, HitStateComponent>();
+  }
 }
 
 void BattleScene::Init(std::shared_ptr<Entity> p1, std::shared_ptr<Entity> p2)

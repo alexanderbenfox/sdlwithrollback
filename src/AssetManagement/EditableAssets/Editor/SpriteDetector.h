@@ -2,6 +2,8 @@
 #include "Core/Geometry2D/Rect.h"
 #include "Core/Math/Vector2.h"
 
+#include <SDL2/SDL.h>
+
 #include <string>
 #include <vector>
 

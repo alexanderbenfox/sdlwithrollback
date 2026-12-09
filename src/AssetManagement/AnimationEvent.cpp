@@ -267,6 +267,10 @@ EventBuilderDictionary AnimationEventHelper::ParseAnimationEventList(const std::
         data.realFrameToSheetFrame[i] = (int)std::ceil((idx / (double)frameData.recover) * static_cast<double>(recoveryFrames)) + animLastActiveFrameIdx;
       }
 
+      // Event data longer than the animation (e.g. active events past the last sheet
+      // frame) would index outside the animation; clamp rather than crash.
+      data.realFrameToSheetFrame[i] = std::clamp(data.realFrameToSheetFrame[i], 0, std::max(totalSheetFrames - 1, 0));
+
       // after we've established which animation frame maps to which in game frame, record that data as well
       data.sheetFrameToRealFrame[data.realFrameToSheetFrame[i]].push_back(i);
     }

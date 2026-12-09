@@ -95,6 +95,11 @@ class AnimationCollection
 {
 public:
   AnimationCollection() = default;
+  //! Owns animations via unique_ptr, so it is move-only
+  AnimationCollection(const AnimationCollection&) = delete;
+  AnimationCollection& operator=(const AnimationCollection&) = delete;
+  AnimationCollection(AnimationCollection&&) = default;
+  AnimationCollection& operator=(AnimationCollection&&) = default;
   void RegisterAnimation(const std::string& animationName, std::unique_ptr<IAnimation> animation);
   void SetAnimationEvents(const std::string& animationName, const std::vector<EventData>& eventData, const FrameData& frameData);
 
