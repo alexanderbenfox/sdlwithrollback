@@ -14,6 +14,8 @@
 
 # Build results
 [Dd]ebug/
+# jsoncpp 1.9.5 debug headers are needed to build the Debug configurations
+!build/external/jsoncpp_x64-windows/debug/
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
