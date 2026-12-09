@@ -229,6 +229,8 @@
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>15.0</VCProjectVersion>
+    <VcpkgEnableManifest>true</VcpkgEnableManifest>
+    <VcpkgInstalledDir>$(MSBuildThisFileDirectory)..\vcpkg_installed\</VcpkgInstalledDir>
     <ProjectGuid>{4BBCA4DE-8724-4D37-8185-2E822D6B4B6D}</ProjectGuid>
     <Keyword>Win32Proj</Keyword>
     <RootNamespace>My2DEngine</RootNamespace>
@@ -320,12 +322,12 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>..\include;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\sdl2_x64-windows\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\include;$(VcpkgInstalledDir)$(VcpkgTriplet)\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>external\sdl2-ttf_x64-windows\lib;external\sdl2-image_x64-windows\lib;external\sdl2_x64-windows\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EntryPointSymbol>main</EntryPointSymbol>
     </Link>
   </ItemDefinitionGroup>
@@ -337,7 +339,7 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>external\jsoncpp_x64-windows\debug\include;external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>external\ggpo\include;..\src;$(VcpkgInstalledDir)$(VcpkgTriplet)\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/bigobj /FS %(AdditionalOptions)</AdditionalOptions>
@@ -345,18 +347,18 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>external\ggpo\debug\lib;external\sdl2-ttf_x64-windows\debug\lib;external\sdl2-image_x64-windows\debug\lib;external\sdl2_x64-windows\debug\lib;external\jsoncpp_x64-windows\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>external\ggpo\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
-      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;jsoncpp.lib;SDL2d.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>GGPO.dll</DelayLoadDLLs>
     </Link>
     <PostBuildEvent>
-      <Command>robocopy "$(ProjectDir)external\bin\debug" "$(OutDir)." *.dll /XF glew32.dll freeglut.dll glfw3.dll /XO /NJH /NJS /NP /NDL /NFL
+      <Command>robocopy "$(ProjectDir)external\ggpo\debug\bin" "$(OutDir)." GGPO.dll /XO /NJH /NJS /NP /NDL /NFL
 if %ERRORLEVEL% GEQ 8 exit /b 1
 if not exist "$(OutDir)resources" mklink /J "$(OutDir)resources" "$(ProjectDir)..\resources"
 exit /b 0</Command>
-      <Message>Copying debug runtime DLLs (SDL2, SDL2_image, SDL2_ttf, jsoncpp, GGPO, deps) and linking resources next to the exe</Message>
+      <Message>Copying GGPO.dll (vcpkg app-locally copies the other DLLs) and linking resources next to the exe</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <!-- Same as Debug|x64, plus GGPO_SYNC_TEST (local rollback self-test instead of a network session) -->
@@ -368,7 +370,7 @@ exit /b 0</Command>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>GGPO_SYNC_TEST;_CONSOLE;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>external\jsoncpp_x64-windows\debug\include;external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>external\ggpo\include;..\src;$(VcpkgInstalledDir)$(VcpkgTriplet)\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/bigobj /FS %(AdditionalOptions)</AdditionalOptions>
@@ -376,18 +378,18 @@ exit /b 0</Command>
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>external\ggpo\debug\lib;external\sdl2-ttf_x64-windows\debug\lib;external\sdl2-image_x64-windows\debug\lib;external\sdl2_x64-windows\debug\lib;external\jsoncpp_x64-windows\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>external\ggpo\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
-      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;jsoncpp.lib;SDL2d.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;GGPO.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>GGPO.dll</DelayLoadDLLs>
     </Link>
     <PostBuildEvent>
-      <Command>robocopy "$(ProjectDir)external\bin\debug" "$(OutDir)." *.dll /XF glew32.dll freeglut.dll glfw3.dll /XO /NJH /NJS /NP /NDL /NFL
+      <Command>robocopy "$(ProjectDir)external\ggpo\debug\bin" "$(OutDir)." GGPO.dll /XO /NJH /NJS /NP /NDL /NFL
 if %ERRORLEVEL% GEQ 8 exit /b 1
 if not exist "$(OutDir)resources" mklink /J "$(OutDir)resources" "$(ProjectDir)..\resources"
 exit /b 0</Command>
-      <Message>Copying debug runtime DLLs (SDL2, SDL2_image, SDL2_ttf, jsoncpp, GGPO, deps) and linking resources next to the exe</Message>
+      <Message>Copying GGPO.dll (vcpkg app-locally copies the other DLLs) and linking resources next to the exe</Message>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -400,14 +402,14 @@ exit /b 0</Command>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>..\include;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\sdl2_x64-windows\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\include;$(VcpkgInstalledDir)$(VcpkgTriplet)\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>external\sdl2-ttf_x64-windows\lib;external\sdl2-image_x64-windows\lib;external\sdl2_x64-windows\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EntryPointSymbol>main</EntryPointSymbol>
     </Link>
   </ItemDefinitionGroup>
@@ -421,7 +423,7 @@ exit /b 0</Command>
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>external\ggpo\include;..\src;external\sdl2-ttf_x64-windows\include;external\sdl2-image_x64-windows\include;external\jsoncpp_x64-windows\include;external\sdl2_x64-windows\include;external\sdl2_x64-windows\include\SDL2;external\sdl2-image_x64-windows\include\SDL2_image;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>external\ggpo\include;..\src;$(VcpkgInstalledDir)$(VcpkgTriplet)\include\SDL2;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalOptions>/bigobj %(AdditionalOptions)</AdditionalOptions>
@@ -431,10 +433,10 @@ exit /b 0</Command>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>external\ggpo\release\lib;external\sdl2-ttf_x64-windows\lib;external\sdl2-image_x64-windows\lib;external\jsoncpp_x64-windows\lib;external\sdl2_x64-windows\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>external\ggpo\release\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <EntryPointSymbol>
       </EntryPointSymbol>
-      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;opengl32.lib;jsoncpp.lib;SDL2.lib;SDL2_image.lib;SDL2_ttf.lib;GGPO.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>ws2_32.lib;user32.lib;winmm.lib;opengl32.lib;GGPO.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <DelayLoadDLLs>GGPO.dll</DelayLoadDLLs>
     </Link>
   </ItemDefinitionGroup>

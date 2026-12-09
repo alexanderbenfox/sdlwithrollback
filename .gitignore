@@ -14,8 +14,6 @@
 
 # Build results
 [Dd]ebug/
-# jsoncpp 1.9.5 debug headers are needed to build the Debug configurations
-!build/external/jsoncpp_x64-windows/debug/
 [Dd]ebugPublic/
 [Rr]elease/
 [Rr]eleases/
@@ -345,3 +343,6 @@ build/obj/
 
 ## Profiling data
 build/profiling_data/
+
+# vcpkg manifest-mode install tree (restored by vcpkg.json)
+vcpkg_installed/

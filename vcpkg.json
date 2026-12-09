@@ -1,0 +1,13 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "fgduelengine",
+  "version-string": "0.1.0",
+  "description": "2DEngine / FGDuelEngine third party dependencies (GGPO is vendored in build/external/ggpo; glew/freeglut come from NuGet)",
+  "dependencies": [
+    "sdl2",
+    "sdl2-image",
+    "sdl2-ttf",
+    "jsoncpp"
+  ],
+  "builtin-baseline": "f986b05c3624773d2af153059733ef0e3c01c91b"
+}
