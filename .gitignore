@@ -343,3 +343,6 @@ build/obj/
 
 ## Profiling data
 build/profiling_data/
+
+# vcpkg manifest-mode install tree (restored by vcpkg.json)
+vcpkg_installed/

@@ -5,6 +5,8 @@
 #include "Rendering/SpriteRenderer.h"
 #include "Rendering/StageRenderer.h"
 
+#include <vector>
+
 class Camera;
 
 // bgfx view IDs

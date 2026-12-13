@@ -6,6 +6,7 @@
 
 // for log function
 #include <fstream>
+#include <iostream>
 
 //______________________________________________________________________________
 int fletcher32_checksum(short* data, size_t len)
@@ -74,14 +75,46 @@ GGPOPlayer GGPOManager::CreateRemotePlayer(std::string_view ip, unsigned short p
 }
 
 //______________________________________________________________________________
-void GGPOManager::BeginSession(GGPOPlayer* players)
+//! GGPO never reports a failed UDP bind (start_session still returns OK and the
+//! session then silently never connects), so test the port ourselves first.
+//! Deliberately no SO_REUSEADDR so a port held by another instance fails.
+static bool IsUDPPortFree(unsigned short port)
+{
+  SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  if (s == INVALID_SOCKET)
+    return false;
+
+  sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_addr.s_addr = htonl(INADDR_ANY);
+  addr.sin_port = htons(port);
+
+  const bool free = bind(s, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0;
+  closesocket(s);
+  return free;
+}
+
+//______________________________________________________________________________
+bool GGPOManager::BeginSession(GGPOPlayer* players)
 {
   if (_playingOnline)
-    return;
+    return false;
 
   // start up win sockets which will get cleaned up on exit
   WSADATA wd = { 0 };
   WSAStartup(MAKEWORD(2, 2), &wd);
+
+#if !defined(GGPO_SYNC_TEST)
+  if (!IsUDPPortFree(NetGlobals::LocalUDPPort))
+  {
+    _statusMessage = "Local UDP port " + std::to_string(NetGlobals::LocalUDPPort) +
+      " is already in use. Each running copy needs its own Local Port "
+      "(e.g. 8001 and 8002), and each side's Connection Port must be the other side's Local Port.";
+    std::cerr << "GGPO: " << _statusMessage << "\n";
+    WSACleanup();
+    return false;
+  }
+#endif
 
   GGPOErrorCode result = GGPO_OK;
 #if defined(GGPO_SYNC_TEST)
@@ -96,6 +129,15 @@ void GGPOManager::BeginSession(GGPOPlayer* players)
     NetGlobals::LocalUDPPort);         // our local udp port
 #endif
 
+  if (!GGPO_SUCCEEDED(result))
+  {
+    _session = nullptr;
+    _statusMessage = "ggpo_start_session failed (error code " + std::to_string(static_cast<int>(result)) + ")";
+    std::cerr << "GGPO: " << _statusMessage << "\n";
+    WSACleanup();
+    return false;
+  }
+
   // automatically disconnect clients after 3000 ms and start our count-down timer
   // for disconnects after 1000 ms.   To completely disable disconnects, simply use
   // a value of 0 for ggpo_set_disconnect_timeout.
@@ -104,14 +146,23 @@ void GGPOManager::BeginSession(GGPOPlayer* players)
 
   for (int i = 0; i < NUM_PLAYERS; i++)
   {
-    GGPOPlayerHandle handle;
+    GGPOPlayerHandle handle = GGPO_INVALID_HANDLE;
     result = ggpo_add_player(_session, players + i, &handle);
+    if (!GGPO_SUCCEEDED(result))
+    {
+      _statusMessage = "ggpo_add_player failed for player " + std::to_string(i + 1) +
+        " (error code " + std::to_string(static_cast<int>(result)) + ")";
+      std::cerr << "GGPO: " << _statusMessage << "\n";
+      ExitSession();
+      return false;
+    }
+
     _playerInfo[i].handle = handle;
     _playerInfo[i].type = players[i].type;
+    _playerInfo[i].SetConnectionState(ConnectionState::Connecting);
     if (players[i].type == GGPO_PLAYERTYPE_LOCAL)
     {
       _playerInfo[i].progress = 100;
-      GetPlayer(handle)->SetConnectionState(ConnectionState::Connecting);
       ggpo_set_frame_delay(_session, handle, NetGlobals::FrameDelay);
 
       // set local player state values
@@ -127,9 +178,11 @@ void GGPOManager::BeginSession(GGPOPlayer* players)
     }
   }
 
-  if (GGPO_SUCCEEDED(result))
-    _playingOnline = true;
-
+  _playingOnline = true;
+  _statusMessage = "Session started on local port " + std::to_string(NetGlobals::LocalUDPPort) +
+    ", waiting for the other player...";
+  std::cout << "GGPO: " << _statusMessage << "\n";
+  return true;
 }
 
 //______________________________________________________________________________
@@ -140,6 +193,7 @@ void GGPOManager::ExitSession()
     _playingOnline = false;
     ggpo_close_session(_session);
     _session = nullptr;
+    _localPlayerHandle = GGPO_INVALID_HANDLE;
 
     WSACleanup();
   }

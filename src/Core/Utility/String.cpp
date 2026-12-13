@@ -35,5 +35,10 @@ void StringUtils::AppendSubPath(std::string& path, const char* subPath)
 
 std::vector<std::string> StringUtils::SplitFilePath(const std::string& path)
 {
-  return Split(path, '/');
+  // std::filesystem on Windows yields backslashes (e.g. "json/characters\Sol"),
+  // so treat both separators the same
+  std::string normalized = path;
+  for (char& c : normalized)
+    if (c == '\\') c = '/';
+  return Split(normalized, '/');
 }

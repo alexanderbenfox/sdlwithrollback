@@ -2,6 +2,7 @@
 #ifdef _WIN32
 #include <GGPO/ggponet.h>
 #include <vector>
+#include <string>
 #include <string_view>
 
 #include "Core/InputState.h"
@@ -35,9 +36,9 @@ public:
     void SetDisconnectionTimeout(int when, int timeout);
     void UpdateConnectProgress(int p);
 
-    GGPOPlayerType type;
-    GGPOPlayerHandle handle;
-    ConnectionState state;
+    GGPOPlayerType type = GGPO_PLAYERTYPE_LOCAL;
+    GGPOPlayerHandle handle = GGPO_INVALID_HANDLE;
+    ConnectionState state = ConnectionState::Connecting;
     int progress = 0;
     int disconnectionTimeout = 0;
     int disconnectionStart = 0;
@@ -54,8 +55,14 @@ public:
   GGPOPlayer CreateLocalPlayer();
   GGPOPlayer CreateRemotePlayer(std::string_view ip, unsigned short port);
 
-  //! Call ggpo_start_session with local udp port 8001
-  void BeginSession(GGPOPlayer* players);
+  //! Call ggpo_start_session on NetGlobals::LocalUDPPort. Returns false (and sets
+  //! GetStatusMessage()) if the port is unavailable or GGPO fails to start.
+  bool BeginSession(GGPOPlayer* players);
+  //! Last human readable session start/failure message (for the debug GUI)
+  const std::string& GetStatusMessage() const { return _statusMessage; }
+  //! Connection info for a player slot (0 or 1)
+  const Player& GetPlayerInfo(int index) const { return _playerInfo[index]; }
+  int GetLocalPlayerIndex() const { return _localPlayerIndex; }
   //! Destroys session object and sets InMatch status to false
   void ExitSession();
   //! Gets a player by handle
@@ -88,7 +95,8 @@ private:
   GGPOSessionCallbacks _callbacks;
 
   Player _playerInfo[NUM_PLAYERS];
-  GGPOPlayerHandle _localPlayerHandle;
+  GGPOPlayerHandle _localPlayerHandle = GGPO_INVALID_HANDLE;
+  std::string _statusMessage;
 
   bool _playingOnline = false;
   int _localPlayerIndex = 0;

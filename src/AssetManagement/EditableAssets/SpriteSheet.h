@@ -4,6 +4,9 @@
 #include "Core/Geometry2D/Rect.h"
 #include "DebugGUI/EditorString.h"
 
+#include <unordered_map>
+#include <vector>
+
 //______________________________________________________________________________
 struct SpriteSheet : public IJsonLoadable
 {

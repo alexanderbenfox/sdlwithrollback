@@ -1,6 +1,7 @@
 #include "AssetManagement/EditableAssets/Editor/SpriteDetector.h"
 #include "Managers/ResourceManager.h"
 #include "DebugGUI/DisplayImage.h"
+#include "../imgui/imgui.h"
 
 #include <stack>
 

@@ -12,20 +12,24 @@ struct AssetLoaderFn
 {
   template <typename T> static void OnLoad(T& asset);
   template <typename T> static ImVec2 GetDisplaySize();
-  template <typename T> static std::string GUIHeaderLabel;
-  template <typename T> static std::string GUIItemLabel;
+  // Function templates rather than static variable templates: MSVC fails to
+  // emit/link explicit specializations of static member variable templates.
+  template <typename T> static const std::string& GUIHeaderLabel();
+  template <typename T> static const std::string& GUIItemLabel();
 };
 
-// Inline variable template specializations (C++17)
 struct SpriteSheet;
 class AnimationAsset;
-class ActionAsset;
-template <> inline std::string AssetLoaderFn::GUIHeaderLabel<SpriteSheet> = "Sprite Sheets";
-template <> inline std::string AssetLoaderFn::GUIItemLabel<SpriteSheet> = "Sprite Sheet";
-template <> inline std::string AssetLoaderFn::GUIHeaderLabel<AnimationAsset> = "Animations";
-template <> inline std::string AssetLoaderFn::GUIItemLabel<AnimationAsset> = "Animation";
-template <> inline std::string AssetLoaderFn::GUIHeaderLabel<ActionAsset> = "Actions";
-template <> inline std::string AssetLoaderFn::GUIItemLabel<ActionAsset> = "Action";
+struct ActionAsset;
+
+#define ASSET_LABELS(Type, header, item) \
+  template <> inline const std::string& AssetLoaderFn::GUIHeaderLabel<Type>() { static const std::string s = header; return s; } \
+  template <> inline const std::string& AssetLoaderFn::GUIItemLabel<Type>() { static const std::string s = item; return s; }
+
+ASSET_LABELS(SpriteSheet, "Sprite Sheets", "Sprite Sheet")
+ASSET_LABELS(AnimationAsset, "Animations", "Animation")
+ASSET_LABELS(ActionAsset, "Actions", "Action")
+#undef ASSET_LABELS
 
 //______________________________________________________________________________
 template <typename T>
@@ -45,11 +49,11 @@ inline void AssetLibrary<T>::SaveDataJson(JsonFile& file) const
 template <typename T>
 inline void AssetLibrary<T>::DisplayInGUI()
 {
-  std::string showCheckboxLabel = "Show " + AssetLoaderFn::GUIHeaderLabel<T> +" List";
+  std::string showCheckboxLabel = "Show " + AssetLoaderFn::GUIHeaderLabel<T>() +" List";
   ImGui::Checkbox(showCheckboxLabel.c_str(), &_showItemList);
 
   std::vector<std::string> itemNames;
-  if (_showItemList && ImGui::CollapsingHeader(AssetLoaderFn::GUIHeaderLabel<T>.c_str()))
+  if (_showItemList && ImGui::CollapsingHeader(AssetLoaderFn::GUIHeaderLabel<T>().c_str()))
   {
     static int counter = 0;
     std::pair<bool, std::string> deleteCall = std::make_pair(false, "");
@@ -89,7 +93,7 @@ inline void AssetLibrary<T>::DisplayInGUI()
 
   ImGui::BeginGroup();
   ImGui::Spacing();
-  std::string editItemTxt = "Edit " + AssetLoaderFn::GUIItemLabel<T> +": ";
+  std::string editItemTxt = "Edit " + AssetLoaderFn::GUIItemLabel<T>() +": ";
   ImGui::Text("%s", editItemTxt.c_str());
   ImGui::SameLine();
   DropDown::DisplayList(itemNames, _dropdownSelection,
@@ -100,7 +104,7 @@ inline void AssetLibrary<T>::DisplayInGUI()
       std::string popupItem = _dropdownSelection;
       _dropdownSelection = "";
 
-      GUIController::Get().CreatePopup("Edit " + AssetLoaderFn::GUIItemLabel<T>,
+      GUIController::Get().CreatePopup("Edit " + AssetLoaderFn::GUIItemLabel<T>(),
       [this, popupItem]()
       {
         _library[popupItem].DisplayInEditor();
@@ -110,7 +114,7 @@ inline void AssetLibrary<T>::DisplayInGUI()
   ImGui::Spacing();
   ImGui::EndGroup();
 
-  std::string createNewItemTxt = "Create New " + AssetLoaderFn::GUIItemLabel<T>;
+  std::string createNewItemTxt = "Create New " + AssetLoaderFn::GUIItemLabel<T>();
   if (ImGui::CollapsingHeader(createNewItemTxt.c_str()))
   {
     _newItemName.DisplayEditable("New Item Name");
@@ -138,7 +142,7 @@ inline void AssetLibrary<T>::OnRename(const std::string& item)
 {
   static EditorString popupStr;
   popupStr = item;
-  std::string label = "Rename " + AssetLoaderFn::GUIItemLabel<T>;
+  std::string label = "Rename " + AssetLoaderFn::GUIItemLabel<T>();
   GUIController::Get().CreatePopup(label,
     []()
     {
@@ -164,7 +168,7 @@ inline void AssetLibrary<T>::OnCopy(const std::string& item)
 {
   static EditorString copyStr;
   copyStr = item;
-  std::string label = "Copy " + AssetLoaderFn::GUIItemLabel<T>;
+  std::string label = "Copy " + AssetLoaderFn::GUIItemLabel<T>();
   GUIController::Get().CreatePopup(label,
     []()
     {
