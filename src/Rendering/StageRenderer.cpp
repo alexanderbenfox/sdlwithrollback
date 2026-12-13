@@ -1,3 +1,4 @@
+#include "Rendering/ShaderLoader.h"
 #include "Rendering/StageRenderer.h"
 #include "Components/Camera.h"
 #include "Core/Math/Matrix4.h"
@@ -6,7 +7,7 @@
 #include <fstream>
 
 // View ID for 3D stage rendering
-static constexpr uint16_t VIEW_3D = 0;
+static constexpr uint16_t VIEW_3D = 1;
 
 bgfx::VertexLayout MeshVertex::layout;
 
@@ -18,22 +19,6 @@ void MeshVertex::Init()
     .add(bgfx::Attrib::Normal,   3, bgfx::AttribType::Float)
     .add(bgfx::Attrib::Color0,   4, bgfx::AttribType::Uint8, true)
     .end();
-}
-
-static bgfx::ShaderHandle LoadShader(const char* path)
-{
-  std::ifstream file(path, std::ios::binary | std::ios::ate);
-  if (!file.is_open())
-    return BGFX_INVALID_HANDLE;
-
-  std::streamsize size = file.tellg();
-  file.seekg(0, std::ios::beg);
-
-  const bgfx::Memory* mem = bgfx::alloc(uint32_t(size) + 1);
-  file.read(reinterpret_cast<char*>(mem->data), size);
-  mem->data[size] = '\0';
-
-  return bgfx::createShader(mem);
 }
 
 static uint32_t PackColor(uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255)
@@ -235,7 +220,10 @@ void StageRenderer::CreatePyramid()
   _pyramidIB = bgfx::createIndexBuffer(bgfx::copy(indices, sizeof(indices)));
 }
 
-void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeight)
+void StageRenderer::Render(Camera* camera,
+  bgfx::TextureHandle shadowMap, bgfx::UniformHandle shadowSampler,
+  bgfx::UniformHandle lightMatrixUniform, const float* lightMtx,
+  uint32_t viewWidth, uint32_t viewHeight)
 {
   // Set up view and projection matrices
   float view[16];
@@ -272,6 +260,10 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _floorVB);
   bgfx::setIndexBuffer(_floorIB);
   bgfx::setState(state);
+  // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
 
   // Back wall
@@ -279,6 +271,10 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _backWallVB);
   bgfx::setIndexBuffer(_backWallIB);
   bgfx::setState(state);
+  // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
 
   // Left wall
@@ -286,6 +282,10 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _leftWallVB);
   bgfx::setIndexBuffer(_leftWallIB);
   bgfx::setState(state);
+  // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
 
   // Right wall
@@ -293,6 +293,10 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _rightWallVB);
   bgfx::setIndexBuffer(_rightWallIB);
   bgfx::setState(state);
+   // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
 
   // Cube
@@ -300,6 +304,10 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _cubeVB);
   bgfx::setIndexBuffer(_cubeIB);
   bgfx::setState(state);
+  // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
 
   // Pyramid
@@ -307,7 +315,33 @@ void StageRenderer::Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeig
   bgfx::setVertexBuffer(0, _pyramidVB);
   bgfx::setIndexBuffer(_pyramidIB);
   bgfx::setState(state);
+   // slot 1 matches SAMPLE2DSHADOW(s_shadowMap) in shader
+  bgfx::setTexture(1, shadowSampler, shadowMap);
+  // light view proj matrix
+  bgfx::setUniform(lightMatrixUniform, lightMtx);
   bgfx::submit(VIEW_3D, _meshProgram);
+}
+
+void StageRenderer::RenderShadowCasters(uint16_t viewId, bgfx::ProgramHandle program)
+{
+  // should pass in VIEW_SHADOW id and shadow program
+
+  // Identity model matrix for all static geometry
+  float identity[16];
+  bx::mtxIdentity(identity);
+
+  bgfx::setTransform(identity);
+  bgfx::setVertexBuffer(0, _cubeVB);
+  bgfx::setIndexBuffer(_cubeIB);
+  // write to the depth only state and cull frontfaces with CULL_CCW
+  bgfx::setState(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS );
+  bgfx::submit(viewId, program);
+  bgfx::setTransform(identity);
+  bgfx::setVertexBuffer(0, _pyramidVB);
+  bgfx::setIndexBuffer(_pyramidIB);
+  // write to the depth only state
+  bgfx::setState(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS );
+  bgfx::submit(viewId, program);
 }
 
 void StageRenderer::Shutdown()

@@ -1,5 +1,6 @@
 #include "Rendering/RenderManager.h"
 #include "Rendering/BgfxTexture.h"
+#include "Rendering/ShaderLoader.h"
 #include "Managers/GameManagement.h"
 
 #include "Components/Camera.h"
@@ -75,6 +76,22 @@ void RenderManager::Init()
   // Init sub-renderers
   _spriteRenderer.Init();
   _stageRenderer.Init();
+
+  // init shadow resources
+  _shadowMap = bgfx::createTexture2D(1024, 1024, false, 1, bgfx::TextureFormat::D16, BGFX_TEXTURE_RT | BGFX_SAMPLER_COMPARE_LEQUAL);
+  _shadowFramebuffer = bgfx::createFrameBuffer(1, &_shadowMap, true);
+  _shadowMapSampler = bgfx::createUniform("s_shadowMap", bgfx::UniformType::Sampler);
+  _lightMatrixUniform = bgfx::createUniform("u_lightMtx", bgfx::UniformType::Mat4);
+  _lightDir = bgfx::createUniform("u_lightDir", bgfx::UniformType::Vec4);
+  _shadowParams = bgfx::createUniform("u_shadowParams", bgfx::UniformType::Vec4);
+
+  bgfx::ShaderHandle shadowVs = LoadShader("resources/shaders/metal/vs_shadow_depth.bin");
+  bgfx::ShaderHandle shadowFs = LoadShader("resources/shaders/metal/fs_shadow_depth.bin");
+  _shadowProgram = bgfx::createProgram(shadowVs, shadowFs, true);
+
+  // render to shadow texture
+  bgfx::setViewFrameBuffer(VIEW_SHADOW, _shadowFramebuffer);
+  bgfx::setViewClear(VIEW_SHADOW, BGFX_CLEAR_DEPTH, 0x000000FF, 1.0f, 0);
 }
 
 //______________________________________________________________________________
@@ -82,6 +99,14 @@ void RenderManager::Destroy()
 {
   _stageRenderer.Shutdown();
   _spriteRenderer.Shutdown();
+
+  bgfx::destroy(_shadowMap);
+  bgfx::destroy(_shadowFramebuffer);
+  bgfx::destroy(_shadowMapSampler);
+  bgfx::destroy(_lightMatrixUniform);
+  bgfx::destroy(_lightDir);
+  bgfx::destroy(_shadowParams);
+  bgfx::destroy(_shadowProgram);
 
   // Prevent late BgfxTexture destructors from calling into bgfx after shutdown
   BgfxTexture::SetBgfxShutdown();
@@ -106,22 +131,94 @@ void RenderManager::Draw()
     _bgfxWidth = uint32_t(windowW);
     _bgfxHeight = uint32_t(windowH);
     bgfx::reset(_bgfxWidth, _bgfxHeight, BGFX_RESET_VSYNC);
+    bgfx::setViewClear(VIEW_SHADOW, BGFX_CLEAR_DEPTH, 0x000000FF, 1.0f, 0);
     bgfx::setViewClear(VIEW_3D_STAGE, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x000000FF, 1.0f, 0);
     bgfx::setViewClear(VIEW_WORLD, BGFX_CLEAR_NONE);
     bgfx::setViewClear(VIEW_UI, BGFX_CLEAR_NONE);
     bgfx::setViewClear(VIEW_IMGUI, BGFX_CLEAR_NONE);
   }
 
+  bgfx::setViewRect(VIEW_SHADOW, 0, 0, 1024, 1024); // shadow map has fixed size
   bgfx::setViewRect(VIEW_3D_STAGE, 0, 0, uint16_t(_bgfxWidth), uint16_t(_bgfxHeight));
   bgfx::setViewRect(VIEW_WORLD, 0, 0, uint16_t(_bgfxWidth), uint16_t(_bgfxHeight));
   bgfx::setViewRect(VIEW_UI, 0, 0, uint16_t(_bgfxWidth), uint16_t(_bgfxHeight));
   bgfx::setViewRect(VIEW_IMGUI, 0, 0, uint16_t(_bgfxWidth), uint16_t(_bgfxHeight));
 
-  // 3D Stage background
+    // 3D Stage background
   Camera* worldCamera = _drawers[(int)RenderLayer::World].camera;
-  _stageRenderer.Render(worldCamera, _bgfxWidth, _bgfxHeight);
 
-  // Set orthographic projection for 2D views
+  // shadow pass, calculate light matrix and set uniform for shadow sampling in main pass
+  // (for simplicity, using a fixed directional light here)
+  {
+    float lightView[16];
+    float lightProj[16];
+
+    // Simple directional light coming from above and slightly in front
+    bx::Vec3 lightVec{
+      _light.target.x - _light.position.x,
+      _light.target.y - _light.position.y,
+      _light.target.z - _light.position.z};
+
+    bx::Vec3 lightDir = bx::normalize(lightVec);
+    bx::Vec3 lightEye = bx::mul(lightDir, -10.0f); // position the light back along its direction
+    bx::Vec3 target = _light.target;
+    bx::Vec3 up = { 0.0f, 1.0f, 0.0f };
+
+    float lightDirUniform[4] = { -lightDir.x, -lightDir.y, -lightDir.z, 0.f };
+    bgfx::setUniform(_lightDir, lightDirUniform);
+
+    float shadowParamsUniform[4] = { _light.bias, 0.f, 0.f, 0.f };
+    bgfx::setUniform(_shadowParams, shadowParamsUniform);
+
+    // LookAt for directional light (position is less important than direction)
+    bx::mtxLookAt(lightView, lightEye, target, up, bx::Handedness::Right);
+
+    // Orthographic projection to cover the stage area
+    float orthoSize = _light.orthoSize; // adjust as needed to cover the scene
+    const bgfx::Caps* caps = bgfx::getCaps();
+    bx::mtxOrtho(lightProj, -orthoSize, orthoSize, -orthoSize, orthoSize, _light.nearZ, _light.farZ, 0.0f, caps->homogeneousDepth, bx::Handedness::Right);
+
+    // Calculate combined light matrix for sampling shadow map in main pass
+    float lightViewProj[16];
+    bx::mtxMul(lightViewProj, lightView, lightProj);
+
+    // shadow map will be sampled in the shader using s_shadowMap sampler uniform, set in the sprite renderer when submitting draw calls
+    // crop matrix: remap xy from [-1,1] to [0,1]
+    float cropMatrix[16];
+    bx::mtxIdentity(cropMatrix);
+    cropMatrix[0] = 0.5f; // scale X
+    cropMatrix[5] = caps->originBottomLeft ? 0.5f : -0.5f; // scale Y
+    cropMatrix[12] = 0.5f; // offset X
+    cropMatrix[13] = 0.5f; // offset Y
+
+    float lightMtx[16];
+    bx::mtxMul(lightMtx, lightViewProj, cropMatrix);
+    //bgfx::setUniform(_lightMatrixUniform, lightMtx);
+
+    // render 3d background
+    _stageRenderer.Render(worldCamera, _shadowMap, _shadowMapSampler, _lightMatrixUniform, lightMtx, _bgfxWidth, _bgfxHeight);
+
+    // reder from the light's perspective to populate the shadow map
+    bgfx::setViewTransform(VIEW_SHADOW, lightView, lightProj);
+
+    // draw shadow casters
+    _stageRenderer.RenderShadowCasters(VIEW_SHADOW, _shadowProgram);
+
+    auto& texOps = _drawers[(int)RenderLayer::World].textureDrawer;
+    for (int i = 0; i < texOps.GetOpCount(); i++)
+    {
+      auto& op = texOps.GetOps()[i];
+      if (!op.valid || !op.textureResource) continue;
+
+      BgfxTexture* tex = op.textureResource->Get();
+
+      // render texture to shadow map using a simple shader that outputs depth only
+      // NOTE ADD THE CODE FOR THAT HERE submit with _shadowProgram and VIEW_SHADOW to render depth of sprites into the shadow map
+      // must come up with a strategy for handling sprite submission in 3D space since it is currently rendering in screen space
+    }
+  }
+
+    // Set orthographic projection for 2D views
   float ortho[16];
   const bgfx::Caps* caps = bgfx::getCaps();
   bx::mtxOrtho(ortho, 0.0f, float(m_nativeWidth), float(m_nativeHeight), 0.0f, 0.0f, 16.0f, 0.0f, caps->homogeneousDepth);
@@ -202,6 +299,7 @@ void RenderManager::Clear()
 {
   // bgfx handles clearing per-view via setViewClear (set in Init)
   // Touch all views to ensure they render even if empty
+  bgfx::touch(VIEW_SHADOW);
   bgfx::touch(VIEW_3D_STAGE);
   bgfx::touch(VIEW_WORLD);
   bgfx::touch(VIEW_UI);

@@ -37,6 +37,16 @@ void SetupDebugWindows(GameManager& gm, Timer& clock, AvgCounter& tracker)
       ImGui::EndGroup();
     });
 
+  GUIController::Get().AddImguiWindowFunction("Main Debug Window", "Lighting", []()
+  {
+    auto& light = RenderManager::Get().GetDirectionalLight();
+    ImGui::DragFloat3("Light position", &light.position.x, 0.05f);
+    ImGui::DragFloat3("Light target",   &light.target.x,   0.05f);
+    ImGui::SliderFloat("Ortho size", &light.orthoSize, 1.0f, 30.0f);
+    ImGui::DragFloatRange2("Near / far", &light.nearZ, &light.farZ, 0.1f, 0.01f, 100.0f);
+    ImGui::SliderFloat("Shadow bias", &light.bias, 0.0f, 0.02f, "%.4f");
+  });
+
   static float ts[40];
   for (int i = 0; i < 40; i++)
     ts[i] = static_cast<float>(i);

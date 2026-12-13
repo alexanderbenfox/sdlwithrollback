@@ -1,3 +1,4 @@
+#include "Rendering/ShaderLoader.h"
 #include "Rendering/SpriteRenderer.h"
 #include "Rendering/BgfxTexture.h"
 #include <bx/math.h>
@@ -14,22 +15,6 @@ void SpriteVertex::Init()
     .add(bgfx::Attrib::TexCoord0, 2, bgfx::AttribType::Float)
     .add(bgfx::Attrib::Color0,    4, bgfx::AttribType::Uint8, true)
     .end();
-}
-
-static bgfx::ShaderHandle LoadShader(const char* path)
-{
-  std::ifstream file(path, std::ios::binary | std::ios::ate);
-  if (!file.is_open())
-    return BGFX_INVALID_HANDLE;
-
-  std::streamsize size = file.tellg();
-  file.seekg(0, std::ios::beg);
-
-  const bgfx::Memory* mem = bgfx::alloc(uint32_t(size) + 1);
-  file.read(reinterpret_cast<char*>(mem->data), size);
-  mem->data[size] = '\0';
-
-  return bgfx::createShader(mem);
 }
 
 void SpriteRenderer::Init()
@@ -109,6 +94,7 @@ void SpriteRenderer::SubmitSprite(uint16_t viewId, BgfxTexture* tex,
   bgfx::setVertexBuffer(0, &tvb);
   bgfx::setTexture(0, _texUniform, tex->Handle());
 
+  
   uint64_t state = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A
                  | BGFX_STATE_BLEND_ALPHA
                  | BGFX_STATE_MSAA;

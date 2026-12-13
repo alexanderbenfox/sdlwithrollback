@@ -7,6 +7,8 @@
         "${workspaceFolder}/build/external/ggpo/include",
         "${workspaceFolder}/imgui",
         "${workspaceFolder}/imgui/impl",
+        "${workspaceFolder}/build/external/bgfx/include",
+        "${workspaceFolder}/build/external/bgfx/include/compat/osx",
         "/opt/homebrew/include",
         "/opt/homebrew/include/SDL2",
         "/opt/homebrew/opt/jsoncpp/include"

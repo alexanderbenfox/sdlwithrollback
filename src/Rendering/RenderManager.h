@@ -10,10 +10,11 @@
 class Camera;
 
 // bgfx view IDs
-static constexpr uint16_t VIEW_3D_STAGE = 0;
-static constexpr uint16_t VIEW_WORLD    = 1;
-static constexpr uint16_t VIEW_UI       = 2;
-static constexpr uint16_t VIEW_IMGUI    = 3;
+static constexpr uint16_t VIEW_SHADOW   = 0;
+static constexpr uint16_t VIEW_3D_STAGE = 1;
+static constexpr uint16_t VIEW_WORLD    = 2;
+static constexpr uint16_t VIEW_UI       = 3;
+static constexpr uint16_t VIEW_IMGUI    = 4;
 
 //! order in the rendering order
 enum class RenderLayer : int
@@ -67,6 +68,17 @@ inline void DrawOperator<Drawable>::DeregisterOp()
 {
   _drawableOperations.pop_back();
 }
+
+//______________________________________________________________________________
+struct DirectionalLight
+{
+  bx::Vec3 position = { -4.0f, 8.0f, -4.0f };  // where the shadow "camera" sits
+  bx::Vec3 target   = {  0.0f, 0.0f,  3.0f };
+  float orthoSize = 8.0f;
+  float nearZ = 1.0f;
+  float farZ = 20.0f;
+  float bias = 0.002f;
+};
 
 //______________________________________________________________________________
 class RenderManager
@@ -129,6 +141,7 @@ public:
   }
 
   SpriteRenderer& GetSpriteRenderer() { return _spriteRenderer; }
+  DirectionalLight& GetDirectionalLight() { return _light; }
 
 private:
 
@@ -149,9 +162,21 @@ private:
   SpriteRenderer _spriteRenderer;
   StageRenderer _stageRenderer;
 
+  //! Shadow rendering resources
+  bgfx::TextureHandle _shadowMap;
+  bgfx::FrameBufferHandle _shadowFramebuffer;
+  bgfx::UniformHandle _shadowMapSampler; // s_shadowMap
+  bgfx::UniformHandle _lightMatrixUniform; // u_lightMtx
+  bgfx::UniformHandle _lightDir; // u_lightDir Vec4
+  bgfx::UniformHandle _shadowParams; // u_shadowParams Vec4 - x = bias
+  bgfx::ProgramHandle _shadowProgram;
+
   //! Current bgfx backbuffer dimensions (updated on window resize via bgfx::reset)
   uint32_t _bgfxWidth = 0;
   uint32_t _bgfxHeight = 0;
+
+  //! Light params
+  DirectionalLight _light;
 
   //! Initialize all sdl pointers to null and set the render scale to 1 (native size)
   RenderManager();

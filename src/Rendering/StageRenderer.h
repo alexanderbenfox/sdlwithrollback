@@ -18,7 +18,13 @@ class StageRenderer
 {
 public:
   void Init();
-  void Render(Camera* camera, uint32_t viewWidth, uint32_t viewHeight);
+  void Render(Camera* camera,
+    bgfx::TextureHandle shadowMap, bgfx::UniformHandle shadowSampler,
+    bgfx::UniformHandle lightMatrixUniform, const float* lightMtx,
+    uint32_t viewWidth, uint32_t viewHeight);
+
+  void RenderShadowCasters(uint16_t viewId, bgfx::ProgramHandle program);
+
   void Shutdown();
 
 private:
