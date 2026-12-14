@@ -142,6 +142,10 @@ public:
 
   SpriteRenderer& GetSpriteRenderer() { return _spriteRenderer; }
   DirectionalLight& GetDirectionalLight() { return _light; }
+  //! World z of the plane sprites are projected onto for shadow proxies
+  float& GetSpritePlaneZ() { return _spritePlaneZ; }
+  //! Debug: draw the magenta sprite proxy quads in the stage view
+  bool& GetShowSpriteProxies() { return _showSpriteProxies; }
 
 private:
 
@@ -177,6 +181,10 @@ private:
 
   //! Light params
   DirectionalLight _light;
+
+  //! Sprite shadow-proxy plane (world z), between back wall (z=-1) and camera (z=5)
+  float _spritePlaneZ = 2.0f;
+  bool _showSpriteProxies = false;
 
   //! Initialize all sdl pointers to null and set the render scale to 1 (native size)
   RenderManager();

@@ -204,17 +204,23 @@ void RenderManager::Draw()
     // draw shadow casters
     _stageRenderer.RenderShadowCasters(VIEW_SHADOW, _shadowProgram);
 
-    auto& texOps = _drawers[(int)RenderLayer::World].textureDrawer;
-    for (int i = 0; i < texOps.GetOpCount(); i++)
+    // sprite shadow casters: each world sprite's proxy quad, alpha-tested so the silhouette casts
     {
-      auto& op = texOps.GetOps()[i];
-      if (!op.valid || !op.textureResource) continue;
+      const Vector3<float> camOffset2D = worldCamera ? Mat4::GetPosition(worldCamera->matrix) : Vector3<float>(0, 0, 0);
+      auto& texOps = _drawers[(int)RenderLayer::World].textureDrawer;
+      for (int i = 0; i < texOps.GetOpCount(); i++)
+      {
+        auto& op = texOps.GetOps()[i];
+        if (!op.valid || !op.textureResource) continue;
 
-      BgfxTexture* tex = op.textureResource->Get();
+        // on-screen rect in native pixels = world-pixel rect + 2D camera offset
+        DrawRect<float> screenRect = op.targetRect;
+        screenRect.x += camOffset2D.x;
+        screenRect.y += camOffset2D.y;
 
-      // render texture to shadow map using a simple shader that outputs depth only
-      // NOTE ADD THE CODE FOR THAT HERE submit with _shadowProgram and VIEW_SHADOW to render depth of sprites into the shadow map
-      // must come up with a strategy for handling sprite submission in 3D space since it is currently rendering in screen space
+        const Quad stageQuad = _stageRenderer.ScreenRectToStageQuad(screenRect, _spritePlaneZ);
+        _stageRenderer.RenderSpriteShadowCaster(VIEW_SHADOW, stageQuad, op.textureResource->Get(), op.srcRect, op.flip);
+      }
     }
   }
 
@@ -228,11 +234,13 @@ void RenderManager::Draw()
     float view[16];
     bx::mtxIdentity(view);
 
+    // 2D camera offset (world pixels -> screen pixels); also needed to place shadow proxies
+    Vector3<float> camOffset2D(0, 0, 0);
     if (worldCamera)
     {
-      Vector3<float> pos = Mat4::GetPosition(worldCamera->matrix);
+      camOffset2D = Mat4::GetPosition(worldCamera->matrix);
       // Camera translation for 2D (offset rendering position)
-      bx::mtxTranslate(view, pos.x, pos.y, pos.z);
+      bx::mtxTranslate(view, camOffset2D.x, camOffset2D.y, camOffset2D.z);
     }
 
     bgfx::setViewTransform(VIEW_WORLD, view, ortho);
@@ -246,6 +254,26 @@ void RenderManager::Draw()
       BgfxTexture* tex = op.textureResource->Get();
       _spriteRenderer.SubmitSprite(VIEW_WORLD, tex, op.srcRect, op.targetRect, op.flip, op.displayColor);
     }
+
+
+    // debug: draw the sprite shadow proxies in the stage view (toggle in the Lighting debug panel)
+    if (worldCamera && _showSpriteProxies)
+    {
+      for (int i = 0; i < texOps.GetOpCount(); i++)
+      {
+        auto& op = texOps.GetOps()[i];
+        if (!op.valid || !op.textureResource) continue;
+
+        // on-screen rect in native pixels = world-pixel rect + 2D camera offset
+        DrawRect<float> screenRect = op.targetRect;
+        screenRect.x += camOffset2D.x;
+        screenRect.y += camOffset2D.y;
+
+        const Quad stageQuad = _stageRenderer.ScreenRectToStageQuad(screenRect, _spritePlaneZ);
+        _stageRenderer.RenderQuad(VIEW_3D_STAGE, stageQuad);
+      }
+    }
+
     texOps.ResetOps();
 
     auto& primOps = _drawers[(int)RenderLayer::World].primitiveDrawer;

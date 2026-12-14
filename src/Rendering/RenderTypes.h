@@ -1,9 +1,19 @@
 #pragma once
 #include <cstdint>
+#include "Core/Math/Vector3.h"
 
 struct Color
 {
   uint8_t r, g, b, a;
+};
+
+//! Four world-space corners of a quad (tl/tr/bl/br as seen by the camera)
+struct Quad
+{
+  Vector3<float> tl;
+  Vector3<float> tr;
+  Vector3<float> bl;
+  Vector3<float> br;
 };
 
 enum class FlipMode : uint8_t

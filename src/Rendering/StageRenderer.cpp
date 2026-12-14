@@ -1,5 +1,7 @@
 #include "Rendering/ShaderLoader.h"
 #include "Rendering/StageRenderer.h"
+#include "Rendering/SpriteRenderer.h"
+#include "Rendering/BgfxTexture.h"
 #include "Components/Camera.h"
 #include "Core/Math/Matrix4.h"
 #include "Globals.h"
@@ -35,6 +37,12 @@ void StageRenderer::Init()
   bgfx::ShaderHandle vs = LoadShader("resources/shaders/metal/vs_color3d.bin");
   bgfx::ShaderHandle fs = LoadShader("resources/shaders/metal/fs_color3d.bin");
   _meshProgram = bgfx::createProgram(vs, fs, true);
+
+  // sprite shadow casters: alpha-tested depth pass
+  bgfx::ShaderHandle spriteShadowVs = LoadShader("resources/shaders/metal/vs_shadow_sprite.bin");
+  bgfx::ShaderHandle spriteShadowFs = LoadShader("resources/shaders/metal/fs_shadow_sprite.bin");
+  _spriteShadowProgram = bgfx::createProgram(spriteShadowVs, spriteShadowFs, true);
+  _spriteTexSampler = bgfx::createUniform("s_spriteTex", bgfx::UniformType::Sampler);
 
   CreateFloor();
   CreateWalls();
@@ -246,6 +254,14 @@ void StageRenderer::Render(Camera* camera,
 
   bgfx::setViewTransform(VIEW_3D, view, proj);
 
+  // cache camera + shadow bindings for sprite proxies (ScreenRectToStageQuad / RenderQuad)
+  _eye = Vector3<float>(eye.x, eye.y, eye.z);
+  bx::memCopy(_proj, proj, sizeof(_proj));
+  _shadowMap = shadowMap;
+  _shadowSampler = shadowSampler;
+  _lightMatrixUniform = lightMatrixUniform;
+  bx::memCopy(_lightMtx, lightMtx, sizeof(_lightMtx));
+
   // Identity model matrix for all static geometry
   float identity[16];
   bx::mtxIdentity(identity);
@@ -344,9 +360,113 @@ void StageRenderer::RenderShadowCasters(uint16_t viewId, bgfx::ProgramHandle pro
   bgfx::submit(viewId, program);
 }
 
+void StageRenderer::RenderQuad( uint16_t viewId, const Quad& quad )
+{
+  bgfx::TransientVertexBuffer tvb;
+  if (!bgfx::getAvailTransientVertexBuffer(4, MeshVertex::layout))
+    return;
+  bgfx::allocTransientVertexBuffer(&tvb, 4, MeshVertex::layout);
+
+  // half-transparent magenta so proxies are easy to see behind the sprites; normal faces the camera (+Z)
+  const uint32_t color = PackColor(255, 0, 255, 128);
+
+  // triangle strip order: tl, tr, bl, br -> triangles (tl,tr,bl) and (tr,bl,br)
+  MeshVertex* verts = reinterpret_cast<MeshVertex*>(tvb.data);
+  verts[0] = { quad.tl.x, quad.tl.y, quad.tl.z, 0.0f, 0.0f, 1.0f, color };
+  verts[1] = { quad.tr.x, quad.tr.y, quad.tr.z, 0.0f, 0.0f, 1.0f, color };
+  verts[2] = { quad.bl.x, quad.bl.y, quad.bl.z, 0.0f, 0.0f, 1.0f, color };
+  verts[3] = { quad.br.x, quad.br.y, quad.br.z, 0.0f, 0.0f, 1.0f, color };
+
+  float identity[16];
+  bx::mtxIdentity(identity);
+  bgfx::setTransform(identity);
+  bgfx::setVertexBuffer(0, &tvb);
+
+  // fs_color3d samples the shadow map and reads u_lightMtx, so bind them for this draw too
+  bgfx::setTexture(1, _shadowSampler, _shadowMap);
+  bgfx::setUniform(_lightMatrixUniform, _lightMtx);
+
+  // transparent: depth test (so props occlude it) but no depth write; no culling; strip topology
+  uint64_t state = BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A
+                  | BGFX_STATE_DEPTH_TEST_LESS
+                  | BGFX_STATE_BLEND_ALPHA
+                  | BGFX_STATE_PT_TRISTRIP
+                  | BGFX_STATE_MSAA;
+  bgfx::setState(state);
+  bgfx::submit(viewId, _meshProgram);
+}
+
+Quad StageRenderer::ScreenRectToStageQuad(const DrawRect<float>& screenRect, float planeZ) const
+{
+  // 1. screen pixels -> NDC. The 2D layers use an ortho of (0..native width, native height..0),
+  //    stretched to the backbuffer, so NDC is computed against the native size. Screen y points down, NDC y up.
+  const float ndcLeft   = 2.0f * screenRect.x / float(m_nativeWidth) - 1.0f;
+  const float ndcRight  = 2.0f * (screenRect.x + screenRect.w) / float(m_nativeWidth) - 1.0f;
+  const float ndcTop    = 1.0f - 2.0f * screenRect.y / float(m_nativeHeight);
+  const float ndcBottom = 1.0f - 2.0f * (screenRect.y + screenRect.h) / float(m_nativeHeight);
+
+  // 2. NDC -> camera space at distance d. For a symmetric perspective projection,
+  //    ndc.x = X * proj[0] / d and ndc.y = Y * proj[5] / d, so X = ndc.x * d / proj[0] (same for Y).
+  //    Reading proj[0]/proj[5] directly keeps this exact for whatever FOV/aspect Render() used.
+  const float d = _eye.z - planeZ;   // camera looks down -Z with no rotation
+  const float sx = (_proj[0] != 0.0f) ? d / _proj[0] : 0.0f;
+  const float sy = (_proj[5] != 0.0f) ? d / _proj[5] : 0.0f;
+
+  // 3. camera space -> world: the stage camera is only translated, so add its position
+  Quad quad;
+  quad.tl = Vector3<float>(_eye.x + ndcLeft  * sx, _eye.y + ndcTop    * sy, planeZ);
+  quad.tr = Vector3<float>(_eye.x + ndcRight * sx, _eye.y + ndcTop    * sy, planeZ);
+  quad.bl = Vector3<float>(_eye.x + ndcLeft  * sx, _eye.y + ndcBottom * sy, planeZ);
+  quad.br = Vector3<float>(_eye.x + ndcRight * sx, _eye.y + ndcBottom * sy, planeZ);
+  return quad;
+}
+
+void StageRenderer::RenderSpriteShadowCaster(uint16_t viewId, const Quad& quad, BgfxTexture* tex, const DrawRect<float>& srcRect, FlipMode flip)
+{
+  if (!tex || !bgfx::isValid(tex->Handle()))
+    return;
+
+  bgfx::TransientVertexBuffer tvb;
+  if (!bgfx::getAvailTransientVertexBuffer(4, SpriteVertex::layout))
+    return;
+  bgfx::allocTransientVertexBuffer(&tvb, 4, SpriteVertex::layout);
+
+  // UVs from the source rect in sheet pixels / sheet size (same as SpriteRenderer::SubmitSprite),
+  // so any sheet size and any on-screen scale samples the right frame
+  const float texW = static_cast<float>(tex->w());
+  const float texH = static_cast<float>(tex->h());
+  float u0 = srcRect.x / texW;
+  float v0 = srcRect.y / texH;
+  float u1 = (srcRect.x + srcRect.w) / texW;
+  float v1 = (srcRect.y + srcRect.h) / texH;
+  if (static_cast<uint8_t>(flip) & static_cast<uint8_t>(FlipMode::Horizontal))
+    std::swap(u0, u1);
+  if (static_cast<uint8_t>(flip) & static_cast<uint8_t>(FlipMode::Vertical))
+    std::swap(v0, v1);
+
+  // triangle strip order: tl, tr, bl, br (color unused by the shader)
+  SpriteVertex* verts = reinterpret_cast<SpriteVertex*>(tvb.data);
+  verts[0] = { quad.tl.x, quad.tl.y, quad.tl.z, u0, v0, 0xffffffff };
+  verts[1] = { quad.tr.x, quad.tr.y, quad.tr.z, u1, v0, 0xffffffff };
+  verts[2] = { quad.bl.x, quad.bl.y, quad.bl.z, u0, v1, 0xffffffff };
+  verts[3] = { quad.br.x, quad.br.y, quad.br.z, u1, v1, 0xffffffff };
+
+  float identity[16];
+  bx::mtxIdentity(identity);
+  bgfx::setTransform(identity);
+  bgfx::setVertexBuffer(0, &tvb);
+  bgfx::setTexture(0, _spriteTexSampler, tex->Handle());
+
+  // depth only; no culling because the light may see the back of the quad
+  bgfx::setState(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS | BGFX_STATE_PT_TRISTRIP);
+  bgfx::submit(viewId, _spriteShadowProgram);
+}
+
 void StageRenderer::Shutdown()
 {
   bgfx::destroy(_meshProgram);
+  bgfx::destroy(_spriteShadowProgram);
+  bgfx::destroy(_spriteTexSampler);
   bgfx::destroy(_floorVB);
   bgfx::destroy(_floorIB);
   bgfx::destroy(_backWallVB);

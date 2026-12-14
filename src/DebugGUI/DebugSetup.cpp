@@ -45,6 +45,8 @@ void SetupDebugWindows(GameManager& gm, Timer& clock, AvgCounter& tracker)
     ImGui::SliderFloat("Ortho size", &light.orthoSize, 1.0f, 30.0f);
     ImGui::DragFloatRange2("Near / far", &light.nearZ, &light.farZ, 0.1f, 0.01f, 100.0f);
     ImGui::SliderFloat("Shadow bias", &light.bias, 0.0f, 0.02f, "%.4f");
+    ImGui::SliderFloat("Sprite plane z", &RenderManager::Get().GetSpritePlaneZ(), -0.9f, 4.5f, "%.2f");
+    ImGui::Checkbox("Show sprite proxies", &RenderManager::Get().GetShowSpriteProxies());
   });
 
   static float ts[40];

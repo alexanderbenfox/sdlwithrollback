@@ -21,3 +21,7 @@ echo "Compiling vs_shadow_depth..."
 $SHADERC -f $SRC/vs_shadow_depth.sc -o $OUT/vs_shadow_depth.bin --type vertex --platform osx -p metal -i $INC --varyingdef $SRC/varying_shadow_depth.def.sc
 echo "Compiling fs_shadow_depth..."
 $SHADERC -f $SRC/fs_shadow_depth.sc -o $OUT/fs_shadow_depth.bin --type fragment --platform osx -p metal -i $INC --varyingdef $SRC/varying_shadow_depth.def.sc
+echo "Compiling vs_shadow_sprite..."
+$SHADERC -f $SRC/vs_shadow_sprite.sc -o $OUT/vs_shadow_sprite.bin --type vertex --platform osx -p metal -i $INC --varyingdef $SRC/varying_shadow_sprite.def.sc
+echo "Compiling fs_shadow_sprite..."
+$SHADERC -f $SRC/fs_shadow_sprite.sc -o $OUT/fs_shadow_sprite.bin --type fragment --platform osx -p metal -i $INC --varyingdef $SRC/varying_shadow_sprite.def.sc
